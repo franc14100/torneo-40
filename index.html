@@ -1710,31 +1710,34 @@
 
   function generateBracket(shuffleSeeds = true) {
     const isInd = isIndividualMode();
-    if (isInd && !state.singles.length) {
-      if (!drawSingles(true)) return;
-      shuffleSeeds = false;
-    }
-
-    const competitors = getCompetitorsList();
-    const n = competitors.length;
-    if (n < 2) {
-      showToast(isInd ? 'Necesitas al menos 2 jugadores para armar llaves' : 'Necesitas al menos 2 parejas para armar llaves');
-      return;
-    }
     if (state.bracket && !confirm('¿Generar un nuevo cuadro de llaves? Se reiniciarán los marcadores actuales.')) {
       return;
     }
 
-    let ordered = [...competitors];
-    if (shuffleSeeds) {
-      if (isInd && document.getElementById('drawMode').value === 'bombos') {
-        ordered = buildSeededSingles(ordered, 'bombos');
+    let ordered;
+    if (isInd) {
+      if (shuffleSeeds || !state.singles.length) {
+        const eligible = getEligiblePlayers();
+        if (eligible.length < 2) {
+          showToast('Necesitas al menos 2 jugadores elegibles para armar llaves');
+          return;
+        }
+        const mode = document.getElementById('drawMode').value;
+        ordered = buildSeededSingles(eligible, mode);
         state.singles = ordered;
       } else {
-        ordered = shuffle(ordered);
-        if (isInd) state.singles = ordered;
+        ordered = [...state.singles];
       }
+    } else {
+      const competitors = getCompetitorsList();
+      if (competitors.length < 2) {
+        showToast('Necesitas al menos 2 parejas para armar llaves');
+        return;
+      }
+      ordered = shuffleSeeds ? shuffle(competitors) : [...competitors];
     }
+
+    const n = ordered.length;
 
     let size = 2;
     while (size < n) size *= 2;
@@ -1885,6 +1888,11 @@
     const modeLabel = isInd ? 'Individual (1 vs 1)' : 'Parejas (2 vs 2)';
     const unitLabel = isInd ? 'jugadores' : 'parejas';
     info.textContent = `${modeLabel} · ${count} ${unitLabel} · Al mejor de ${state.settings.bestOf} chico(s)${byes ? ` · ${byes} pase(s) directo(s)` : ''}`;
+
+    const eligibleCount = getEligiblePlayers().length;
+    if (!isPublicView && isInd && eligibleCount !== count) {
+      podium.innerHTML = `<div class="alert alert-warn">⚠️ Tienes <strong>${eligibleCount}</strong> jugadores elegibles, pero estas llaves se generaron con <strong>${count}</strong>. Pulsa <strong>"🔀 Sortear y generar llaves"</strong> para incluir a todos.</div>`;
+    }
 
     const finalMatch = rounds[totalRounds - 1][0];
     if (finalMatch && finalMatch.winnerId) {
