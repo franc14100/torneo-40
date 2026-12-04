@@ -1,0 +1,2288 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Torneo de 40 — Control de Oficina</title>
+  <style>
+    :root {
+      --bg: #f4f6f5;
+      --surface: #ffffff;
+      --surface-2: #f8faf9;
+      --border: #dce3df;
+      --text: #16241d;
+      --muted: #5b6d63;
+      --primary: #14532d;
+      --primary-hover: #166534;
+      --primary-soft: #dcfce7;
+      --gold: #b45309;
+      --gold-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --info: #1d4ed8;
+      --info-bg: #dbeafe;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(16, 36, 25, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0f3d21 0%, #166534 100%);
+      color: #fff;
+      padding: 18px 24px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.14);
+    }
+
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.5px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 13px;
+      opacity: 0.85;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 18px 48px;
+    }
+
+    /* KPIs */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      font-weight: 600;
+    }
+
+    .kpi-value {
+      font-size: 24px;
+      font-weight: 800;
+      margin-top: 4px;
+      color: var(--text);
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover { background: var(--surface-2); }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .mode-switch {
+      margin-left: auto;
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .mode-pill {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 7px 12px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-pill:hover { color: var(--text); }
+
+    .mode-pill.active {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Cards & Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    /* Forms & Buttons */
+    .form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-end;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      flex: 1;
+      min-width: 140px;
+    }
+
+    .field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid rgba(20, 83, 45, 0.25);
+      border-color: var(--primary);
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover { background: var(--surface-2); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-ghost-light {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.28);
+      color: #fff;
+    }
+    .btn-ghost-light:hover { background: rgba(255, 255, 255, 0.22); }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      border-color: #fecaca;
+      color: var(--danger);
+    }
+    .btn-danger:hover { background: #fecaca; }
+
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 6px; }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      font-size: 12px;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 700;
+      background: var(--surface-2);
+    }
+
+    tr:hover td { background: #fafcfb; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .badge-paid {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-color: #bbf7d0;
+    }
+
+    .badge-pending {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: #fecaca;
+    }
+
+    .badge-gold {
+      background: var(--gold-bg);
+      color: var(--gold);
+      border-color: #fde68a;
+      cursor: default;
+    }
+
+    .badge-info {
+      background: var(--info-bg);
+      color: var(--info);
+      border-color: #bfdbfe;
+      cursor: default;
+    }
+
+    /* Alert boxes */
+    .alert {
+      padding: 11px 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      border: 1px solid transparent;
+    }
+    .alert-info { background: var(--info-bg); border-color: #bfdbfe; color: #1e40af; }
+    .alert-warn { background: var(--gold-bg); border-color: #fde68a; color: #92400e; }
+    .alert-ok { background: var(--primary-soft); border-color: #bbf7d0; color: var(--primary); }
+
+    /* Pairs grid */
+    .pairs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .pair-card {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      border-radius: 10px;
+      padding: 12px 14px;
+      transition: transform 0.15s ease;
+    }
+
+    .pair-card.shuffling {
+      animation: pulse 0.25s infinite alternate;
+    }
+
+    @keyframes pulse {
+      from { transform: scale(0.99); opacity: 0.75; }
+      to { transform: scale(1.01); opacity: 1; }
+    }
+
+    .pair-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .pair-name-input {
+      font-weight: 700;
+      font-size: 14px;
+      border: 1px dashed transparent;
+      background: transparent;
+      padding: 2px 4px;
+      width: 170px;
+    }
+    .pair-name-input:hover, .pair-name-input:focus {
+      border-color: var(--border);
+      background: #fff;
+    }
+
+    .pair-members {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 14px;
+    }
+
+    .member-pill {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 9px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Bracket */
+    .bracket-scroll {
+      overflow-x: auto;
+      padding-bottom: 12px;
+    }
+
+    .bracket-board {
+      display: flex;
+      gap: 28px;
+      align-items: stretch;
+      min-width: max-content;
+      padding: 8px 4px;
+    }
+
+    .round-col {
+      display: flex;
+      flex-direction: column;
+      min-width: 270px;
+    }
+
+    .round-title {
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--primary);
+      text-align: center;
+      margin-bottom: 12px;
+      padding: 6px 10px;
+      background: var(--primary-soft);
+      border-radius: 8px;
+    }
+
+    .round-matches {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      flex: 1;
+      gap: 14px;
+    }
+
+    .match-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .match-card.finished { border-color: #86efac; }
+    .match-card.bye-card { opacity: 0.78; background: var(--surface-2); }
+
+    .match-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 10px;
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .match-slot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-bottom: 1px solid #eef2ef;
+    }
+    .match-slot:last-of-type { border-bottom: none; }
+
+    .match-slot.winner {
+      background: #f0fdf4;
+      font-weight: 700;
+    }
+
+    .slot-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .slot-title {
+      font-size: 13px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .slot-sub {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .score-ctrl {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .score-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+    }
+    .score-btn:hover { background: var(--surface-2); }
+
+    .score-num {
+      min-width: 20px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 15px;
+    }
+
+    .match-footer {
+      padding: 5px 10px;
+      background: var(--surface-2);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .podium-banner {
+      background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+      border: 1px solid #f59e0b;
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 18, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--surface);
+      border-radius: 14px;
+      max-width: 480px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    .mesa-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin: 14px 0;
+    }
+
+    .mesa-team {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      text-align: center;
+      background: var(--surface-2);
+    }
+
+    .mesa-pts {
+      font-size: 38px;
+      font-weight: 900;
+      color: var(--primary);
+      margin: 6px 0;
+    }
+
+    .mesa-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      justify-content: center;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #16241d;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 200;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .public-banner {
+      display: none;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    body.public-view .public-banner { display: flex; }
+    body.public-view .org-only,
+    body.public-view .no-print { display: none !important; }
+    body.public-view .pair-name-input { pointer-events: none; }
+
+    @media print {
+      header .header-actions, .tabs, .no-print { display: none !important; }
+      body { background: #fff; }
+      .card { box-shadow: none; break-inside: avoid; }
+      .tab-panel { display: block !important; margin-bottom: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-badge">40</div>
+      <div>
+        <h1 id="headerTitle">Torneo de 40 — Oficina</h1>
+        <p>Control de inscripciones, sorteo de parejas, llaves y premios</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-ghost-light org-only" onclick="copyShareLink()">🔗 Compartir llaves</button>
+      <button class="btn btn-ghost-light org-only" onclick="openBulkModal()">📋 Pegar lista</button>
+      <button class="btn btn-ghost-light" onclick="window.print()">🖨️ Imprimir / PDF</button>
+      <button class="btn btn-ghost-light org-only" onclick="exportBackup()">💾 Respaldo</button>
+      <button class="btn btn-ghost-light org-only" onclick="document.getElementById('importFile').click()">📂 Cargar</button>
+      <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" />
+      <button class="btn btn-ghost-light org-only" onclick="resetAll()">🗑️ Reiniciar</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+  <div class="public-banner" id="publicBanner">
+    <span>👀 <strong>Vista pública (solo lectura)</strong> — Consulta las llaves, marcadores y premios en tiempo real.</span>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn btn-sm" id="btnRefreshLive" style="display:none;" onclick="refreshPublicJson()">🔄 Actualizar</button>
+      <button class="btn btn-sm" onclick="exitPublicView()">⚙️ Modo organizador</button>
+    </div>
+  </div>
+
+  <!-- KPIs -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">Inscritos</div>
+      <div class="kpi-value" id="kpiPlayers">0</div>
+      <div class="kpi-sub" id="kpiPaidCount">0 pagados · 0 pendientes</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Recaudado</div>
+      <div class="kpi-value" id="kpiCollected">$0.00</div>
+      <div class="kpi-sub" id="kpiExpected">Esperado: $0.00</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Pozo de Premios</div>
+      <div class="kpi-value" id="kpiPrizePool">$0.00</div>
+      <div class="kpi-sub" id="kpiPrizeSplit">75% 1.º / 25% 2.º</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label" id="kpiPairsLabel">Parejas y Llaves</div>
+      <div class="kpi-value" id="kpiPairs">0 parejas</div>
+      <div class="kpi-sub" id="kpiTournamentState">Sin sortear</div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs" style="align-items:center;">
+    <button class="tab-btn active org-only" data-tab="players" onclick="switchTab('players')">👥 1. Jugadores y Cobros</button>
+    <button class="tab-btn" data-tab="prizes" onclick="switchTab('prizes')">💰 2. Premios y Reglas</button>
+    <button class="tab-btn" data-tab="draw" id="tabBtnDraw" onclick="switchTab('draw')">🎲 3. Sorteo de Parejas</button>
+    <button class="tab-btn" data-tab="bracket" onclick="switchTab('bracket')">🏆 4. Llaves y Marcador</button>
+    <div class="mode-switch no-print org-only" title="Cambiar modalidad del torneo">
+      <button type="button" class="mode-pill active" id="modePillPairs" onclick="setFormat('pairs')">👥 Parejas</button>
+      <button type="button" class="mode-pill" id="modePillInd" onclick="setFormat('individual')">👤 Individual</button>
+    </div>
+  </div>
+
+  <!-- TAB 1: JUGADORES -->
+  <section id="tab-players" class="tab-panel active org-only">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Registrar participante</h2>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-sm" onclick="loadSample14()">✨ Cargar ejemplo (14 jugadores)</button>
+          <button class="btn btn-sm" onclick="markAllPaid()">✅ Marcar todos pagados</button>
+        </div>
+      </div>
+
+      <form class="form-row" onsubmit="addPlayer(event)">
+        <div class="field" style="flex:2; min-width:200px;">
+          <label>Nombre completo / Apodo</label>
+          <input type="text" id="playerName" placeholder="Ej. Pancho Carrera" required />
+        </div>
+        <div class="field">
+          <label>Estado de pago</label>
+          <select id="playerPaid">
+            <option value="true">Pagado</option>
+            <option value="false">Pendiente</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Forma de pago</label>
+          <select id="playerMethod">
+            <option value="Efectivo">Efectivo</option>
+            <option value="Transferencia">Transferencia</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Nivel (para bombos)</label>
+          <select id="playerBombo">
+            <option value="Auto">Libre</option>
+            <option value="A">Bombo A (Experto)</option>
+            <option value="B">Bombo B (General)</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary">+ Agregar</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Lista de inscritos y control de cobro</h2>
+        <input type="text" id="playerSearch" placeholder="Buscar jugador..." style="max-width:220px;" oninput="renderPlayers()" />
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Jugador</th>
+              <th>Estado</th>
+              <th>Método</th>
+              <th>Bombo</th>
+              <th>Aporte</th>
+              <th class="no-print">Acción</th>
+            </tr>
+          </thead>
+          <tbody id="playersTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: PREMIOS Y REGLAS -->
+  <section id="tab-prizes" class="tab-panel">
+    <div class="grid-2">
+      <div class="card org-only">
+        <div class="card-header">
+          <h2 class="card-title">Configuración financiera</h2>
+        </div>
+
+        <div class="form-row" style="margin-bottom:12px;">
+          <div class="field">
+            <label>Nombre del torneo</label>
+            <input type="text" id="cfgTitle" onchange="updateSettings()" />
+          </div>
+          <div class="field">
+            <label>Modalidad del torneo</label>
+            <select id="cfgFormat" onchange="setFormat(this.value)">
+              <option value="pairs">Parejas (2 vs 2)</option>
+              <option value="individual">Individual (1 vs 1)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Inscripción por persona ($)</label>
+            <input type="number" id="cfgFee" min="0" step="0.5" onchange="updateSettings()" />
+          </div>
+          <div class="field">
+            <label>Gastos fijos (naipes/snacks $)</label>
+            <input type="number" id="cfgExpenses" min="0" step="0.5" onchange="updateSettings()" />
+          </div>
+        </div>
+
+        <div style="margin-bottom:10px;">
+          <label style="font-size:12px; font-weight:600; color:var(--muted); display:block; margin-bottom:6px;">Reparto rápido:</label>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-sm" onclick="setSplit(75, 25, 0)">75% / 25%</button>
+            <button class="btn btn-sm" onclick="setSplit(80, 20, 0)">80% / 20%</button>
+            <button class="btn btn-sm" onclick="setSplit(70, 30, 0)">70% / 30%</button>
+            <button class="btn btn-sm" onclick="setSplit(100, 0, 0)">100% Campeón</button>
+            <button class="btn btn-sm" onclick="setSplit(60, 25, 15)">60% / 25% / 15%</button>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="field">
+            <label>% Campeón (1.º)</label>
+            <input type="number" id="cfgP1" min="0" max="100" onchange="updateSettings()" />
+          </div>
+          <div class="field">
+            <label>% Vicecampeón (2.º)</label>
+            <input type="number" id="cfgP2" min="0" max="100" onchange="updateSettings()" />
+          </div>
+          <div class="field">
+            <label>% Tercer lugar (3.º)</label>
+            <input type="number" id="cfgP3" min="0" max="100" onchange="updateSettings()" />
+          </div>
+        </div>
+        <div id="splitWarn" class="alert alert-warn" style="display:none; margin-top:12px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Desglose de premios (según pagados)</h2>
+        </div>
+        <div id="prizeBreakdown"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Reglas rápidas para WhatsApp</h2>
+        <button class="btn btn-primary btn-sm org-only" onclick="copyInviteWhatsApp()">📋 Copiar invitación + reglas</button>
+      </div>
+      <div class="form-row org-only" style="margin-bottom:10px;">
+        <div class="field" style="max-width:240px;">
+          <label>Duración de cada partido</label>
+          <select id="cfgBestOf" onchange="updateSettings()">
+            <option value="1">1 chico (rápido)</option>
+            <option value="3">Al mejor de 3 chicos (gana 2)</option>
+            <option value="5">Al mejor de 5 chicos (gana 3)</option>
+          </select>
+        </div>
+      </div>
+      <textarea id="cfgRules" rows="5" onchange="updateSettings()"></textarea>
+    </div>
+  </section>
+
+  <!-- TAB 3: SORTEO -->
+  <section id="tab-draw" class="tab-panel">
+    <div class="card org-only">
+      <div class="card-header">
+        <h2 class="card-title" id="drawCardTitle">Configurar y sortear parejas</h2>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn" id="btnCopyDraw" onclick="copyPairsWhatsApp()">📋 Copiar parejas</button>
+          <button class="btn btn-primary" id="btnRunDraw" onclick="runDraw()">🎲 Sortear Parejas</button>
+          <button class="btn btn-primary" onclick="goToBracketFromDraw()">🏆 Armar Llaves →</button>
+        </div>
+      </div>
+
+      <div class="form-row" style="margin-bottom:12px;">
+        <div class="field">
+          <label>Modalidad de competencia</label>
+          <select id="drawFormat" onchange="setFormat(this.value)">
+            <option value="pairs">Parejas (2 vs 2)</option>
+            <option value="individual">Individual (1 vs 1)</option>
+          </select>
+        </div>
+        <div class="field" id="drawModeField">
+          <label>Modalidad de sorteo</label>
+          <select id="drawMode">
+            <option value="random">Al azar total (todos contra todos en bolsa)</option>
+            <option value="bombos">Por bombos (1 de Bombo A + 1 de Bombo B)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Filtro de elegibilidad</label>
+          <select id="drawOnlyPaid" onchange="renderDrawNotice()">
+            <option value="true">Solo jugadores PAGADOS entran al sorteo</option>
+            <option value="false">Incluir todos los inscritos (pagados y pendientes)</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="drawNotice"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title"><span id="drawListTitle">Parejas conformadas</span> (<span id="pairsCountLabel">0</span>)</h2>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;" class="no-print" id="pairOnlyActions">
+          <button class="btn btn-sm" onclick="openSwapModal()">🔄 Intercambiar jugadores</button>
+          <button class="btn btn-sm" onclick="addManualPair()">+ Pareja manual</button>
+        </div>
+      </div>
+      <div id="pairsContainer" class="pairs-grid"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: LLAVES Y MARCADOR -->
+  <section id="tab-bracket" class="tab-panel">
+    <div id="podiumBanner"></div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Cuadro de eliminación directa</h2>
+          <span style="font-size:12px; color:var(--muted);" id="bracketInfo">Genera las llaves desde las parejas sorteadas</span>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-sm org-only" onclick="copyShareLink()">🔗 Copiar enlace web</button>
+          <button class="btn btn-sm" onclick="copyBracketWhatsApp()">📋 Copiar llaves / resultados</button>
+          <button class="btn btn-primary btn-sm org-only" onclick="generateBracket(true)">🔀 Sortear y generar llaves</button>
+        </div>
+      </div>
+
+      <div id="bracketContainer" class="bracket-scroll"></div>
+    </div>
+  </section>
+</div>
+
+<!-- MODAL: PEGAR LISTA -->
+<div id="bulkModal" class="modal-backdrop">
+  <div class="modal">
+    <div class="card-header">
+      <h3 class="card-title">Pegar lista de jugadores</h3>
+      <button class="btn btn-sm" onclick="closeModal('bulkModal')">✕</button>
+    </div>
+    <p style="font-size:13px; color:var(--muted); margin-top:0;">Escribe o pega un nombre por línea (ideal si ya tienes la lista en WhatsApp).</p>
+    <textarea id="bulkNames" rows="8" placeholder="Pancho&#10;María&#10;Carlos&#10;Lucía..."></textarea>
+    <div class="form-row" style="margin-top:10px;">
+      <div class="field">
+        <label>Estado inicial</label>
+        <select id="bulkPaid">
+          <option value="false">Pendiente de pago</option>
+          <option value="true">Ya pagaron</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" onclick="importBulkPlayers()">Agregar todos</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: INTERCAMBIAR JUGADORES -->
+<div id="swapModal" class="modal-backdrop">
+  <div class="modal">
+    <div class="card-header">
+      <h3 class="card-title">Intercambiar dos jugadores</h3>
+      <button class="btn btn-sm" onclick="closeModal('swapModal')">✕</button>
+    </div>
+    <p style="font-size:13px; color:var(--muted); margin-top:0;">Útil si alguien prefiere cambiar de pareja o hubo ajuste manual antes de iniciar.</p>
+    <div class="form-row">
+      <div class="field">
+        <label>Jugador 1</label>
+        <select id="swapA"></select>
+      </div>
+      <div class="field">
+        <label>Jugador 2</label>
+        <select id="swapB"></select>
+      </div>
+    </div>
+    <div style="margin-top:14px; display:flex; justify-content:flex-end; gap:8px;">
+      <button class="btn" onclick="closeModal('swapModal')">Cancelar</button>
+      <button class="btn btn-primary" onclick="executeSwap()">Intercambiar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: MESA EN VIVO (CONTADOR 0-40) -->
+<div id="mesaModal" class="modal-backdrop">
+  <div class="modal" style="max-width:540px;">
+    <div class="card-header">
+      <h3 class="card-title">🃏 Mesa en vivo (Contador a 40 puntos)</h3>
+      <button class="btn btn-sm" onclick="closeModal('mesaModal')">✕</button>
+    </div>
+    <div style="font-size:12px; color:var(--muted);" id="mesaMatchLabel"></div>
+    <div class="mesa-grid">
+      <div class="mesa-team">
+        <div style="font-weight:700; font-size:14px;" id="mesaNameA">Pareja A</div>
+        <div class="mesa-pts" id="mesaPtsA">0</div>
+        <div class="mesa-btns">
+          <button class="btn btn-sm" onclick="addMesaPts('A', 2)">+2</button>
+          <button class="btn btn-sm" onclick="addMesaPts('A', 4)">+4</button>
+          <button class="btn btn-sm" onclick="addMesaPts('A', 10)">+10</button>
+          <button class="btn btn-sm" onclick="addMesaPts('A', -2)">-2</button>
+        </div>
+      </div>
+      <div class="mesa-team">
+        <div style="font-weight:700; font-size:14px;" id="mesaNameB">Pareja B</div>
+        <div class="mesa-pts" id="mesaPtsB">0</div>
+        <div class="mesa-btns">
+          <button class="btn btn-sm" onclick="addMesaPts('B', 2)">+2</button>
+          <button class="btn btn-sm" onclick="addMesaPts('B', 4)">+4</button>
+          <button class="btn btn-sm" onclick="addMesaPts('B', 10)">+10</button>
+          <button class="btn btn-sm" onclick="addMesaPts('B', -2)">-2</button>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+      <button class="btn btn-sm" onclick="resetMesaPts()">Reiniciar puntos (0-0)</button>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-primary btn-sm" onclick="awardChicoFromMesa('A')">+1 Chico para A</button>
+        <button class="btn btn-primary btn-sm" onclick="awardChicoFromMesa('B')">+1 Chico para B</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+  const STORAGE_KEY = 'torneo_40_oficina_v1';
+  const PUBLIC_BASE_URL = 'https://franc14100.github.io/torneo-40/';
+
+  const DEFAULT_RULES = `1. Partidos al mejor de 3 chicos (el primero en ganar 2 chicos de 40 puntos avanza).
+2. Parejas sorteadas al azar entre quienes hayan cancelado la inscripción ($5 por persona).
+3. Tolerancia máxima de 10 minutos por partido; caso contrario pierde por W.O.
+4. Si aplica "dos por uno" (zapatero) o regla especial de mesa, se respeta si ambos equipos acuerdan antes de barajar.`;
+
+  let state = loadState();
+  let activeMesa = null; // { r, m, ptsA, ptsB }
+  let isPublicView = false;
+  let publicSource = null; // 'hash' | 'json'
+
+  function defaultState() {
+    return {
+      settings: {
+        title: 'Torneo de 40 — Oficina',
+        format: 'pairs', // 'pairs' | 'individual'
+        fee: 5,
+        expenses: 0,
+        p1: 75,
+        p2: 25,
+        p3: 0,
+        bestOf: 3,
+        rules: DEFAULT_RULES
+      },
+      players: [],
+      pairs: [],
+      singles: [],
+      bracket: null // { rounds: [ [match...] ] }
+    };
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return defaultState();
+      const parsed = JSON.parse(raw);
+      return { ...defaultState(), ...parsed, settings: { ...defaultState().settings, ...(parsed.settings || {}) } };
+    } catch {
+      return defaultState();
+    }
+  }
+
+  function saveState() {
+    if (isPublicView) return;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  function uid() {
+    return Math.random().toString(36).slice(2, 9);
+  }
+
+  function money(n) {
+    return '$' + (Number(n) || 0).toFixed(2);
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  function switchTab(name) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + name));
+    if (name === 'draw') renderDrawNotice();
+    if (name === 'bracket') renderBracket();
+  }
+
+  // ---------- PLAYERS & PAYMENTS ----------
+  function addPlayer(e) {
+    e.preventDefault();
+    const nameEl = document.getElementById('playerName');
+    const name = nameEl.value.trim();
+    if (!name) return;
+    state.players.push({
+      id: uid(),
+      name,
+      paid: document.getElementById('playerPaid').value === 'true',
+      method: document.getElementById('playerMethod').value,
+      bombo: document.getElementById('playerBombo').value
+    });
+    nameEl.value = '';
+    nameEl.focus();
+    saveState();
+    renderAll();
+    showToast(`Agregado: ${name}`);
+  }
+
+  function togglePaid(id) {
+    const p = state.players.find(x => x.id === id);
+    if (!p) return;
+    p.paid = !p.paid;
+    saveState();
+    renderAll();
+  }
+
+  function changePlayerField(id, field, val) {
+    const p = state.players.find(x => x.id === id);
+    if (!p) return;
+    p[field] = val;
+    saveState();
+    renderAll();
+  }
+
+  function deletePlayer(id) {
+    state.players = state.players.filter(x => x.id !== id);
+    saveState();
+    renderAll();
+  }
+
+  function markAllPaid() {
+    if (!state.players.length) return;
+    state.players.forEach(p => p.paid = true);
+    saveState();
+    renderAll();
+    showToast('Todos marcados como pagados');
+  }
+
+  function loadSample14() {
+    if (state.players.length > 0 && !confirm('¿Agregar 14 jugadores de ejemplo a la lista actual? (Si prefieres empezar limpio, usa Reiniciar arriba)')) {
+      return;
+    }
+    const sample = [
+      'Pancho', 'Andrea', 'Carlos', 'Sofía', 'Diego', 'Valeria', 'Mateo',
+      'Camila', 'Fernando', 'Gabriela', 'Javier', 'Paola', 'Ricardo', 'Mónica'
+    ];
+    sample.forEach((name, idx) => {
+      state.players.push({
+        id: uid(),
+        name,
+        paid: idx < 12, // 12 pagados y 2 pendientes de ejemplo
+        method: idx % 2 === 0 ? 'Efectivo' : 'Transferencia',
+        bombo: idx < 7 ? 'A' : 'B'
+      });
+    });
+    saveState();
+    renderAll();
+    showToast('14 jugadores de ejemplo cargados');
+  }
+
+  function openBulkModal() {
+    document.getElementById('bulkModal').classList.add('open');
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+
+  function importBulkPlayers() {
+    const lines = document.getElementById('bulkNames').value
+      .split(/\r?\n/)
+      .map(s => s.trim())
+      .filter(Boolean);
+    if (!lines.length) return;
+    const paid = document.getElementById('bulkPaid').value === 'true';
+    lines.forEach(name => {
+      state.players.push({ id: uid(), name, paid, method: 'Efectivo', bombo: 'Auto' });
+    });
+    document.getElementById('bulkNames').value = '';
+    closeModal('bulkModal');
+    saveState();
+    renderAll();
+    showToast(`${lines.length} jugadores agregados`);
+  }
+
+  function renderPlayers() {
+    const q = (document.getElementById('playerSearch').value || '').toLowerCase();
+    const tbody = document.getElementById('playersTbody');
+    const filtered = state.players.filter(p => p.name.toLowerCase().includes(q));
+
+    if (!filtered.length) {
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; color:var(--muted); padding:22px;">No hay jugadores registrados aún. Agrega uno arriba o pulsa "Cargar ejemplo (14 jugadores)".</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = filtered.map((p, idx) => `
+      <tr>
+        <td>${idx + 1}</td>
+        <td><strong>${escapeHtml(p.name)}</strong></td>
+        <td>
+          <span class="badge ${p.paid ? 'badge-paid' : 'badge-pending'}" onclick="togglePaid('${p.id}')" title="Clic para cambiar estado">
+            ${p.paid ? '✔ Pagado' : '⏳ Pendiente'}
+          </span>
+        </td>
+        <td>
+          <select onchange="changePlayerField('${p.id}', 'method', this.value)" style="padding:4px 6px; font-size:12px; width:auto;">
+            <option value="Efectivo" ${p.method === 'Efectivo' ? 'selected' : ''}>Efectivo</option>
+            <option value="Transferencia" ${p.method === 'Transferencia' ? 'selected' : ''}>Transferencia</option>
+          </select>
+        </td>
+        <td>
+          <select onchange="changePlayerField('${p.id}', 'bombo', this.value)" style="padding:4px 6px; font-size:12px; width:auto;">
+            <option value="Auto" ${p.bombo === 'Auto' ? 'selected' : ''}>Libre</option>
+            <option value="A" ${p.bombo === 'A' ? 'selected' : ''}>Bombo A</option>
+            <option value="B" ${p.bombo === 'B' ? 'selected' : ''}>Bombo B</option>
+          </select>
+        </td>
+        <td>${p.paid ? money(state.settings.fee) : '$0.00'}</td>
+        <td class="no-print">
+          <button class="btn btn-danger btn-sm" onclick="deletePlayer('${p.id}')">✕</button>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  // ---------- FINANCIALS & PRIZES ----------
+  function setFormat(fmt) {
+    if (state.settings.format === fmt) return;
+    if (state.bracket && !confirm('Cambiar de modalidad reiniciará el cuadro de llaves actual. ¿Continuar?')) {
+      renderSettings();
+      renderDrawModeUI();
+      return;
+    }
+    state.settings.format = fmt;
+    state.bracket = null;
+    saveState();
+    renderAll();
+    showToast(fmt === 'individual' ? 'Modalidad cambiada a Individual (1 vs 1)' : 'Modalidad cambiada a Parejas (2 vs 2)');
+  }
+
+  function setSplit(p1, p2, p3) {
+    state.settings.p1 = p1;
+    state.settings.p2 = p2;
+    state.settings.p3 = p3;
+    saveState();
+    renderSettings();
+    renderKPIs();
+  }
+
+  function updateSettings() {
+    state.settings.title = document.getElementById('cfgTitle').value.trim() || 'Torneo de 40 — Oficina';
+    state.settings.fee = Math.max(0, Number(document.getElementById('cfgFee').value) || 0);
+    state.settings.expenses = Math.max(0, Number(document.getElementById('cfgExpenses').value) || 0);
+    state.settings.p1 = Math.max(0, Number(document.getElementById('cfgP1').value) || 0);
+    state.settings.p2 = Math.max(0, Number(document.getElementById('cfgP2').value) || 0);
+    state.settings.p3 = Math.max(0, Number(document.getElementById('cfgP3').value) || 0);
+    state.settings.bestOf = Number(document.getElementById('cfgBestOf').value) || 3;
+    state.settings.rules = document.getElementById('cfgRules').value;
+    saveState();
+    renderAll();
+  }
+
+  function getFinancials() {
+    const sum = state._publicSummary;
+    const totalPlayers = sum ? sum.totalPlayers : state.players.length;
+    const paidPlayers = sum ? sum.paidPlayers : state.players.filter(p => p.paid).length;
+    const fee = state.settings.fee;
+    const collected = paidPlayers * fee;
+    const expected = totalPlayers * fee;
+    const netPool = Math.max(0, collected - state.settings.expenses);
+    const prize1 = netPool * (state.settings.p1 / 100);
+    const prize2 = netPool * (state.settings.p2 / 100);
+    const prize3 = netPool * (state.settings.p3 / 100);
+    return { totalPlayers, paidPlayers, collected, expected, netPool, prize1, prize2, prize3 };
+  }
+
+  function renderSettings() {
+    const s = state.settings;
+    const isInd = s.format === 'individual';
+    document.getElementById('headerTitle').textContent = s.title;
+    document.getElementById('cfgTitle').value = s.title;
+    document.getElementById('cfgFormat').value = s.format;
+    document.getElementById('drawFormat').value = s.format;
+    document.getElementById('cfgFee').value = s.fee;
+    document.getElementById('cfgExpenses').value = s.expenses;
+    document.getElementById('cfgP1').value = s.p1;
+    document.getElementById('cfgP2').value = s.p2;
+    document.getElementById('cfgP3').value = s.p3;
+    document.getElementById('cfgBestOf').value = String(s.bestOf);
+    document.getElementById('cfgRules').value = s.rules;
+
+    const sumPct = s.p1 + s.p2 + s.p3;
+    const warn = document.getElementById('splitWarn');
+    if (Math.abs(sumPct - 100) > 0.01) {
+      warn.style.display = 'block';
+      warn.textContent = `Los porcentajes suman ${sumPct}% (deben sumar 100% para repartir todo el pozo).`;
+    } else {
+      warn.style.display = 'none';
+    }
+
+    const perEach = (amount) => isInd ? '' : ` <small style="color:var(--muted);">(${money(amount / 2)} c/u)</small>`;
+    const f = getFinancials();
+    document.getElementById('prizeBreakdown').innerHTML = `
+      <div style="display:grid; gap:10px;">
+        <div class="member-pill"><span>Recaudación actual (${f.paidPlayers} pagados × ${money(s.fee)})</span><strong>${money(f.collected)}</strong></div>
+        <div class="member-pill"><span>(-) Gastos fijos (naipes/otros)</span><strong>-${money(s.expenses)}</strong></div>
+        <div class="member-pill" style="background:var(--primary-soft); border-color:#bbf7d0;"><span><strong>Pozo Neto a Repartir</strong></span><strong>${money(f.netPool)}</strong></div>
+        <div class="member-pill" style="background:var(--gold-bg); border-color:#fde68a;">
+          <span>🏆 <strong>1.º Lugar Campeón (${s.p1}%)</strong></span>
+          <span><strong>${money(f.prize1)}</strong>${perEach(f.prize1)}</span>
+        </div>
+        ${s.p2 > 0 ? `
+        <div class="member-pill">
+          <span>🥈 <strong>2.º Lugar Vicecampeón (${s.p2}%)</strong></span>
+          <span><strong>${money(f.prize2)}</strong>${perEach(f.prize2)}</span>
+        </div>` : ''}
+        ${s.p3 > 0 ? `
+        <div class="member-pill">
+          <span>🥉 <strong>3.º Lugar (${s.p3}%)</strong></span>
+          <span><strong>${money(f.prize3)}</strong>${perEach(f.prize3)}</span>
+        </div>` : ''}
+        <div style="font-size:12px; color:var(--muted);">Si pagan los ${f.totalPlayers} inscritos, el pozo neto proyectado será de <strong>${money(Math.max(0, f.expected - s.expenses))}</strong>.</div>
+      </div>
+    `;
+  }
+
+  // ---------- DRAW & PAIRS ----------
+  function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function getEligiblePlayers() {
+    const onlyPaid = document.getElementById('drawOnlyPaid').value === 'true';
+    return state.players.filter(p => !onlyPaid || p.paid);
+  }
+
+  function isIndividualMode() {
+    return state.settings.format === 'individual';
+  }
+
+  function getCompetitorsList() {
+    return isIndividualMode() ? (state.singles || []) : (state.pairs || []);
+  }
+
+  function getCompetitor(id) {
+    if (!id) return null;
+    const item = getCompetitorsList().find(x => x.id === id);
+    if (!item) return null;
+    if (isIndividualMode()) {
+      return {
+        id: item.id,
+        title: item.name,
+        sub: item.bombo && item.bombo !== 'Auto' ? `Bombo ${item.bombo}` : 'Individual (1 vs 1)',
+        full: item.name
+      };
+    }
+    return {
+      id: item.id,
+      title: item.name,
+      sub: `${item.p1} & ${item.p2}`,
+      full: `${item.name} (${item.p1} & ${item.p2})`
+    };
+  }
+
+  function renderDrawModeUI() {
+    const isInd = isIndividualMode();
+    document.getElementById('modePillPairs').classList.toggle('active', !isInd);
+    document.getElementById('modePillInd').classList.toggle('active', isInd);
+    document.getElementById('tabBtnDraw').textContent = isInd ? '🎲 3. Sorteo Individual' : '🎲 3. Sorteo de Parejas';
+    document.getElementById('drawCardTitle').textContent = isInd ? 'Configurar y sortear orden individual (1 vs 1)' : 'Configurar y sortear parejas';
+    document.getElementById('btnRunDraw').textContent = isInd ? '🎲 Sortear Lista' : '🎲 Sortear Parejas';
+    document.getElementById('btnCopyDraw').textContent = isInd ? '📋 Copiar lista' : '📋 Copiar parejas';
+    document.getElementById('drawListTitle').textContent = isInd ? 'Participantes en llave' : 'Parejas conformadas';
+    document.getElementById('pairOnlyActions').style.display = isInd ? 'none' : 'flex';
+
+    const modeSelect = document.getElementById('drawMode');
+    modeSelect.options[0].textContent = isInd ? 'Al azar total (orden aleatorio)' : 'Al azar total (todos contra todos en bolsa)';
+    modeSelect.options[1].textContent = isInd ? 'Cabezas de serie (separar Bombo A en llaves)' : 'Por bombos (1 de Bombo A + 1 de Bombo B)';
+  }
+
+  function renderDrawNotice() {
+    renderDrawModeUI();
+    const eligible = getEligiblePlayers();
+    const notice = document.getElementById('drawNotice');
+    if (isIndividualMode()) {
+      if (eligible.length < 2) {
+        notice.innerHTML = `<div class="alert alert-warn">Hay <strong>${eligible.length}</strong> jugador(es) elegible(s). Necesitas al menos 2 jugadores para armar llaves individuales.</div>`;
+      } else {
+        notice.innerHTML = `<div class="alert alert-ok">Modalidad Individual (1 vs 1): <strong>${eligible.length} jugadores</strong> listos para competir en llaves directas (no importa si es número par o impar).</div>`;
+      }
+      return;
+    }
+
+    if (eligible.length < 4) {
+      notice.innerHTML = `<div class="alert alert-warn">Hay <strong>${eligible.length}</strong> jugadores elegibles. Necesitas al menos 4 jugadores (2 parejas) para armar el torneo en parejas.</div>`;
+    } else if (eligible.length % 2 !== 0) {
+      notice.innerHTML = `<div class="alert alert-warn">Hay <strong>${eligible.length}</strong> jugadores elegibles (número impar). Quedará 1 jugador sin pareja hasta que se sume alguien más o marques a uno como pendiente.</div>`;
+    } else {
+      notice.innerHTML = `<div class="alert alert-ok">Listo para sortear: <strong>${eligible.length} jugadores</strong> → se formarán <strong>${eligible.length / 2} parejas</strong>.</div>`;
+    }
+  }
+
+  function runDraw() {
+    if (isIndividualMode()) drawSingles(false);
+    else drawPairs();
+  }
+
+  function buildSeededSingles(eligible, mode) {
+    if (mode === 'bombos') {
+      const groupA = shuffle(eligible.filter(p => p.bombo === 'A'));
+      const rest = shuffle(eligible.filter(p => p.bombo !== 'A'));
+      return [...groupA, ...rest].map(p => ({ id: p.id, name: p.name, bombo: p.bombo }));
+    }
+    return shuffle(eligible).map(p => ({ id: p.id, name: p.name, bombo: p.bombo }));
+  }
+
+  function drawSingles(silent = false) {
+    const mode = document.getElementById('drawMode').value;
+    const eligible = getEligiblePlayers();
+    if (eligible.length < 2) {
+      showToast('Necesitas al menos 2 jugadores elegibles');
+      return false;
+    }
+    if (!silent && state.bracket && !confirm('Ya existe un cuadro de llaves generado. Si re-sorteas el orden, deberás regenerar las llaves. ¿Continuar?')) {
+      return false;
+    }
+
+    state.singles = buildSeededSingles(eligible, mode);
+    state.bracket = null;
+    saveState();
+    renderAll();
+
+    if (!silent) {
+      document.querySelectorAll('.pair-card').forEach(c => c.classList.add('shuffling'));
+      setTimeout(() => document.querySelectorAll('.pair-card').forEach(c => c.classList.remove('shuffling')), 550);
+      showToast(`¡${state.singles.length} participantes sorteados para llaves individuales!`);
+    }
+    return true;
+  }
+
+  function drawPairs() {
+    const mode = document.getElementById('drawMode').value;
+    const eligible = getEligiblePlayers();
+    if (eligible.length < 2) {
+      showToast('Necesitas al menos 2 jugadores elegibles');
+      return;
+    }
+    if (state.bracket && !confirm('Ya existe un cuadro de llaves generado. Si re-sorteas las parejas, deberás regenerar las llaves. ¿Continuar?')) {
+      return;
+    }
+
+    let pairs = [];
+    if (mode === 'bombos') {
+      const groupA = shuffle(eligible.filter(p => p.bombo === 'A'));
+      const groupB = shuffle(eligible.filter(p => p.bombo === 'B'));
+      const free = shuffle(eligible.filter(p => p.bombo !== 'A' && p.bombo !== 'B'));
+      free.forEach(p => {
+        if (groupA.length <= groupB.length) groupA.push(p);
+        else groupB.push(p);
+      });
+      const count = Math.min(groupA.length, groupB.length);
+      for (let i = 0; i < count; i++) {
+        pairs.push({
+          id: uid(),
+          name: `Pareja ${i + 1}`,
+          p1: groupA[i].name,
+          p2: groupB[i].name
+        });
+      }
+      const leftovers = [...groupA.slice(count), ...groupB.slice(count)];
+      for (let i = 0; i + 1 < leftovers.length; i += 2) {
+        pairs.push({
+          id: uid(),
+          name: `Pareja ${pairs.length + 1}`,
+          p1: leftovers[i].name,
+          p2: leftovers[i + 1].name
+        });
+      }
+    } else {
+      const pool = shuffle(eligible);
+      for (let i = 0; i + 1 < pool.length; i += 2) {
+        pairs.push({
+          id: uid(),
+          name: `Pareja ${pairs.length + 1}`,
+          p1: pool[i].name,
+          p2: pool[i + 1].name
+        });
+      }
+    }
+
+    state.pairs = pairs;
+    state.bracket = null;
+    saveState();
+    renderAll();
+
+    document.querySelectorAll('.pair-card').forEach(c => c.classList.add('shuffling'));
+    setTimeout(() => document.querySelectorAll('.pair-card').forEach(c => c.classList.remove('shuffling')), 550);
+    showToast(`¡${pairs.length} parejas sorteadas!`);
+  }
+
+  function addManualPair() {
+    const p1 = prompt('Nombre del Jugador 1:');
+    if (!p1) return;
+    const p2 = prompt('Nombre del Jugador 2:');
+    if (!p2) return;
+    state.pairs.push({
+      id: uid(),
+      name: `Pareja ${state.pairs.length + 1}`,
+      p1: p1.trim(),
+      p2: p2.trim()
+    });
+    saveState();
+    renderAll();
+  }
+
+  function renamePair(id, name) {
+    const pair = state.pairs.find(p => p.id === id);
+    if (!pair) return;
+    pair.name = name.trim() || pair.name;
+    saveState();
+    renderBracket();
+  }
+
+  function deletePair(id) {
+    state.pairs = state.pairs.filter(p => p.id !== id);
+    state.bracket = null;
+    saveState();
+    renderAll();
+  }
+
+  function deleteSingle(id) {
+    state.singles = state.singles.filter(s => s.id !== id);
+    state.bracket = null;
+    saveState();
+    renderAll();
+  }
+
+  function openSwapModal() {
+    if (state.pairs.length < 2) {
+      showToast('Necesitas al menos 2 parejas para intercambiar jugadores');
+      return;
+    }
+    const opts = [];
+    state.pairs.forEach((pair, pi) => {
+      opts.push({ key: `${pi}:p1`, label: `${pair.p1} (${pair.name})` });
+      opts.push({ key: `${pi}:p2`, label: `${pair.p2} (${pair.name})` });
+    });
+    const html = opts.map(o => `<option value="${o.key}">${escapeHtml(o.label)}</option>`).join('');
+    document.getElementById('swapA').innerHTML = html;
+    document.getElementById('swapB').innerHTML = html;
+    if (opts.length > 2) document.getElementById('swapB').selectedIndex = 2;
+    document.getElementById('swapModal').classList.add('open');
+  }
+
+  function executeSwap() {
+    const [piA, slotA] = document.getElementById('swapA').value.split(':');
+    const [piB, slotB] = document.getElementById('swapB').value.split(':');
+    if (piA === piB && slotA === slotB) return;
+    const tmp = state.pairs[piA][slotA];
+    state.pairs[piA][slotA] = state.pairs[piB][slotB];
+    state.pairs[piB][slotB] = tmp;
+    state.bracket = null;
+    closeModal('swapModal');
+    saveState();
+    renderAll();
+    showToast('Jugadores intercambiados');
+  }
+
+  function renderPairs() {
+    renderDrawNotice();
+    const container = document.getElementById('pairsContainer');
+    if (isIndividualMode()) {
+      const singles = state.singles || [];
+      document.getElementById('pairsCountLabel').textContent = singles.length;
+      if (!singles.length) {
+        container.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:24px; color:var(--muted);">Aún no has sorteado la lista individual. Pulsa <strong>"🎲 Sortear Lista"</strong> arriba o ve directo a <strong>"🏆 Armar Llaves →"</strong>.</div>`;
+        return;
+      }
+      container.innerHTML = singles.map((s, i) => `
+        <div class="pair-card">
+          <div class="pair-head">
+            <strong>#${i + 1} · Individual</strong>
+            <button class="btn btn-danger btn-sm no-print" onclick="deleteSingle('${s.id}')">✕</button>
+          </div>
+          <div class="pair-members">
+            <div class="member-pill">
+              <span>🃏 <strong>${escapeHtml(s.name)}</strong></span>
+              <small style="color:var(--muted)">${s.bombo && s.bombo !== 'Auto' ? `Bombo ${s.bombo}` : '1 vs 1'}</small>
+            </div>
+          </div>
+        </div>
+      `).join('');
+      return;
+    }
+
+    document.getElementById('pairsCountLabel').textContent = state.pairs.length;
+    if (!state.pairs.length) {
+      container.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:24px; color:var(--muted);">Aún no hay parejas armadas. Pulsa <strong>"🎲 Sortear Parejas"</strong> arriba.</div>`;
+      return;
+    }
+    container.innerHTML = state.pairs.map(p => `
+      <div class="pair-card">
+        <div class="pair-head">
+          <input class="pair-name-input" value="${escapeHtml(p.name)}" onchange="renamePair('${p.id}', this.value)" title="Clic para editar nombre del equipo" />
+          <button class="btn btn-danger btn-sm no-print" onclick="deletePair('${p.id}')">✕</button>
+        </div>
+        <div class="pair-members">
+          <div class="member-pill"><span>🃏 ${escapeHtml(p.p1)}</span><small style="color:var(--muted)">J1</small></div>
+          <div class="member-pill"><span>🃏 ${escapeHtml(p.p2)}</span><small style="color:var(--muted)">J2</small></div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function goToBracketFromDraw() {
+    if (isIndividualMode()) {
+      if (!state.singles.length && !drawSingles(true)) return;
+      if (!state.bracket) generateBracket(false);
+      switchTab('bracket');
+      return;
+    }
+    if (!state.pairs.length) {
+      showToast('Primero sortea o crea las parejas');
+      return;
+    }
+    if (!state.bracket) generateBracket(true);
+    switchTab('bracket');
+  }
+
+  // ---------- BRACKET GENERATION & PROPAGATION ----------
+  function seedOrder(size) {
+    let seeds = [0, 1];
+    while (seeds.length < size) {
+      const next = [];
+      const sum = seeds.length * 2 - 1;
+      for (const s of seeds) {
+        next.push(s, sum - s);
+      }
+      seeds = next;
+    }
+    return seeds;
+  }
+
+  function generateBracket(shuffleSeeds = true) {
+    const isInd = isIndividualMode();
+    if (isInd && !state.singles.length) {
+      if (!drawSingles(true)) return;
+      shuffleSeeds = false;
+    }
+
+    const competitors = getCompetitorsList();
+    const n = competitors.length;
+    if (n < 2) {
+      showToast(isInd ? 'Necesitas al menos 2 jugadores para armar llaves' : 'Necesitas al menos 2 parejas para armar llaves');
+      return;
+    }
+    if (state.bracket && !confirm('¿Generar un nuevo cuadro de llaves? Se reiniciarán los marcadores actuales.')) {
+      return;
+    }
+
+    let ordered = [...competitors];
+    if (shuffleSeeds) {
+      if (isInd && document.getElementById('drawMode').value === 'bombos') {
+        ordered = buildSeededSingles(ordered, 'bombos');
+        state.singles = ordered;
+      } else {
+        ordered = shuffle(ordered);
+        if (isInd) state.singles = ordered;
+      }
+    }
+
+    let size = 2;
+    while (size < n) size *= 2;
+    const totalRounds = Math.log2(size);
+    const order = seedOrder(size);
+
+    const slots = order.map(seedIdx => ordered[seedIdx] ? ordered[seedIdx].id : null); // null = BYE
+
+    const rounds = [];
+    const r0 = [];
+    for (let i = 0; i < size; i += 2) {
+      const a = slots[i];
+      const b = slots[i + 1];
+      const isBye = (a === null || b === null);
+      let winnerId = null;
+      if (a && !b) winnerId = a;
+      if (!a && b) winnerId = b;
+      r0.push({
+        id: `R0-M${i / 2}`,
+        a,
+        b,
+        scoreA: 0,
+        scoreB: 0,
+        winnerId,
+        isBye
+      });
+    }
+    rounds.push(r0);
+
+    for (let r = 1; r < totalRounds; r++) {
+      const prev = rounds[r - 1];
+      const cur = [];
+      for (let i = 0; i < prev.length; i += 2) {
+        const a = prev[i].winnerId || null;
+        const b = prev[i + 1].winnerId || null;
+        cur.push({
+          id: `R${r}-M${i / 2}`,
+          a,
+          b,
+          scoreA: 0,
+          scoreB: 0,
+          winnerId: null,
+          isBye: false
+        });
+      }
+      rounds.push(cur);
+    }
+
+    state.bracket = { rounds };
+    saveState();
+    renderAll();
+    const unitLabel = isInd ? 'jugadores' : 'parejas';
+    showToast(`Llaves generadas (${n} ${unitLabel}${size - n > 0 ? `, ${size - n} pase(s) directo(s)` : ''})`);
+  }
+
+  function getRoundName(rIdx, totalRounds) {
+    const rem = totalRounds - rIdx;
+    if (rem === 1) return '🏆 Final';
+    if (rem === 2) return '🔥 Semifinales';
+    if (rem === 3) return 'Cuartos de Final';
+    if (rem === 4) return 'Octavos de Final';
+    return `Ronda ${rIdx + 1}`;
+  }
+
+  function changeChico(r, m, side, delta) {
+    const match = state.bracket.rounds[r][m];
+    if (!match || match.isBye || !match.a || !match.b) return;
+
+    const needed = Math.ceil(state.settings.bestOf / 2);
+    if (side === 'A') {
+      match.scoreA = Math.max(0, Math.min(needed, match.scoreA + delta));
+    } else {
+      match.scoreB = Math.max(0, Math.min(needed, match.scoreB + delta));
+    }
+
+    if (match.scoreA >= needed && match.scoreA > match.scoreB) {
+      match.winnerId = match.a;
+    } else if (match.scoreB >= needed && match.scoreB > match.scoreA) {
+      match.winnerId = match.b;
+    } else {
+      match.winnerId = null;
+    }
+
+    propagateFrom(r, m);
+    saveState();
+    renderAll();
+  }
+
+  function setDirectWinner(r, m, side) {
+    const match = state.bracket.rounds[r][m];
+    if (!match || match.isBye || !match.a || !match.b) return;
+    const needed = Math.ceil(state.settings.bestOf / 2);
+    if (side === 'A') {
+      match.scoreA = needed;
+      if (match.scoreB >= needed) match.scoreB = needed - 1;
+      match.winnerId = match.a;
+    } else {
+      match.scoreB = needed;
+      if (match.scoreA >= needed) match.scoreA = needed - 1;
+      match.winnerId = match.b;
+    }
+    propagateFrom(r, m);
+    saveState();
+    renderAll();
+  }
+
+  function propagateFrom(r, m) {
+    const rounds = state.bracket.rounds;
+    let curR = r;
+    let curM = m;
+    while (curR + 1 < rounds.length) {
+      const winner = rounds[curR][curM].winnerId;
+      const nextM = Math.floor(curM / 2);
+      const slot = curM % 2 === 0 ? 'a' : 'b';
+      const target = rounds[curR + 1][nextM];
+      if (target[slot] !== winner) {
+        target[slot] = winner;
+        target.scoreA = 0;
+        target.scoreB = 0;
+        target.winnerId = null;
+      }
+      curR++;
+      curM = nextM;
+    }
+  }
+
+  function renderBracket() {
+    const container = document.getElementById('bracketContainer');
+    const podium = document.getElementById('podiumBanner');
+    const info = document.getElementById('bracketInfo');
+    const isInd = isIndividualMode();
+    podium.innerHTML = '';
+
+    if (!state.bracket || !state.bracket.rounds.length) {
+      info.textContent = isInd
+        ? 'Modalidad Individual (1 vs 1) — Genera las llaves desde los inscritos'
+        : 'Modalidad Parejas (2 vs 2) — Genera las llaves desde las parejas sorteadas';
+      container.innerHTML = isInd
+        ? `<div style="text-align:center; padding:28px; color:var(--muted);">No hay llaves activas. Pulsa <strong>"🔀 Sortear y generar llaves"</strong> arriba para crear el cuadro individual con los jugadores elegibles.</div>`
+        : `<div style="text-align:center; padding:28px; color:var(--muted);">No hay llaves activas. Sortea tus parejas en la pestaña 3 y luego pulsa <strong>"🔀 Sortear y generar llaves"</strong>.</div>`;
+      return;
+    }
+
+    const rounds = state.bracket.rounds;
+    const totalRounds = rounds.length;
+    const byes = rounds[0].filter(m => m.isBye).length;
+    const count = getCompetitorsList().length;
+    const modeLabel = isInd ? 'Individual (1 vs 1)' : 'Parejas (2 vs 2)';
+    const unitLabel = isInd ? 'jugadores' : 'parejas';
+    info.textContent = `${modeLabel} · ${count} ${unitLabel} · Al mejor de ${state.settings.bestOf} chico(s)${byes ? ` · ${byes} pase(s) directo(s)` : ''}`;
+
+    const finalMatch = rounds[totalRounds - 1][0];
+    if (finalMatch && finalMatch.winnerId) {
+      const champ = getCompetitor(finalMatch.winnerId);
+      const runnerId = finalMatch.winnerId === finalMatch.a ? finalMatch.b : finalMatch.a;
+      const runner = getCompetitor(runnerId);
+      const f = getFinancials();
+      const perEach = (amount) => isInd ? '' : ` (${money(amount / 2)} c/u)`;
+      podium.innerHTML = `
+        <div class="podium-banner">
+          <div>
+            <div style="font-size:12px; font-weight:800; text-transform:uppercase; color:var(--gold);">🎉 Torneo Finalizado</div>
+            <div style="font-size:20px; font-weight:800; margin-top:2px;">
+              🏆 Campeón: ${escapeHtml(champ ? champ.full : '—')}
+            </div>
+            ${runner ? `<div style="font-size:14px; margin-top:2px;">🥈 Vicecampeón: ${escapeHtml(runner.full)}</div>` : ''}
+          </div>
+          <div style="text-align:right;">
+            <div><strong>Premio 1.º: ${money(f.prize1)}</strong>${perEach(f.prize1)}</div>
+            ${state.settings.p2 > 0 ? `<div style="font-size:13px;">Premio 2.º: ${money(f.prize2)}${perEach(f.prize2)}</div>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    container.innerHTML = `<div class="bracket-board">` + rounds.map((round, rIdx) => `
+      <div class="round-col">
+        <div class="round-title">${getRoundName(rIdx, totalRounds)}</div>
+        <div class="round-matches">
+          ${round.map((m, mIdx) => renderMatchCard(m, rIdx, mIdx)).join('')}
+        </div>
+      </div>
+    `).join('') + `</div>`;
+  }
+
+  function renderMatchCard(m, rIdx, mIdx) {
+    const cA = getCompetitor(m.a);
+    const cB = getCompetitor(m.b);
+    const ready = !!(cA && cB && !m.isBye);
+
+    const slotHtml = (comp, side, score, isByeSlot) => {
+      const isWinner = comp && m.winnerId === comp.id;
+      const title = comp ? comp.title : (isByeSlot ? 'PASE DIRECTO (BYE)' : 'Por definir');
+      const sub = comp ? comp.sub : (isByeSlot ? 'Avanza automático' : 'Esperando ganador');
+      return `
+        <div class="match-slot ${isWinner ? 'winner' : ''}">
+          <div class="slot-info">
+            <div class="slot-title">${isWinner ? '🏆 ' : ''}${escapeHtml(title)}</div>
+            <div class="slot-sub">${escapeHtml(sub)}</div>
+          </div>
+          ${ready ? `
+            <div class="score-ctrl">
+              <button class="score-btn no-print" onclick="changeChico(${rIdx},${mIdx},'${side}',-1)">-</button>
+              <span class="score-num">${score}</span>
+              <button class="score-btn no-print" onclick="changeChico(${rIdx},${mIdx},'${side}',1)">+</button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    };
+
+    return `
+      <div class="match-card ${m.winnerId ? 'finished' : ''} ${m.isBye ? 'bye-card' : ''}">
+        <div class="match-head">
+          <span>Partido #${mIdx + 1}</span>
+          <span>${m.isBye ? 'Pase directo' : (m.winnerId ? 'Finalizado' : (ready ? 'En juego / Pendiente' : 'En espera'))}</span>
+        </div>
+        ${slotHtml(cA, 'A', m.scoreA, m.isBye && !cA)}
+        ${slotHtml(cB, 'B', m.scoreB, m.isBye && !cB)}
+        ${ready ? `
+          <div class="match-footer no-print">
+            <button class="btn btn-sm" onclick="openMesaModal(${rIdx}, ${mIdx})" title="Contador rápido de 40 puntos">🃏 Mesa 0-40</button>
+            <div style="display:flex; gap:4px;">
+              <button class="btn btn-sm" onclick="setDirectWinner(${rIdx},${mIdx},'A')" title="Declarar ganador A">Gana A</button>
+              <button class="btn btn-sm" onclick="setDirectWinner(${rIdx},${mIdx},'B')" title="Declarar ganador B">Gana B</button>
+            </div>
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }
+
+  // ---------- MESA EN VIVO (0-40) ----------
+  function openMesaModal(r, m) {
+    const match = state.bracket.rounds[r][m];
+    const cA = getCompetitor(match.a);
+    const cB = getCompetitor(match.b);
+    if (!cA || !cB) return;
+    activeMesa = { r, m, ptsA: 0, ptsB: 0 };
+    document.getElementById('mesaMatchLabel').textContent = `${cA.title} (${match.scoreA} chicos) vs ${cB.title} (${match.scoreB} chicos)`;
+    document.getElementById('mesaNameA').textContent = cA.full;
+    document.getElementById('mesaNameB').textContent = cB.full;
+    renderMesaPts();
+    document.getElementById('mesaModal').classList.add('open');
+  }
+
+  function renderMesaPts() {
+    if (!activeMesa) return;
+    document.getElementById('mesaPtsA').textContent = activeMesa.ptsA;
+    document.getElementById('mesaPtsB').textContent = activeMesa.ptsB;
+  }
+
+  function addMesaPts(side, delta) {
+    if (!activeMesa) return;
+    if (side === 'A') activeMesa.ptsA = Math.max(0, Math.min(40, activeMesa.ptsA + delta));
+    else activeMesa.ptsB = Math.max(0, Math.min(40, activeMesa.ptsB + delta));
+    renderMesaPts();
+  }
+
+  function resetMesaPts() {
+    if (!activeMesa) return;
+    activeMesa.ptsA = 0;
+    activeMesa.ptsB = 0;
+    renderMesaPts();
+  }
+
+  function awardChicoFromMesa(side) {
+    if (!activeMesa) return;
+    const { r, m } = activeMesa;
+    changeChico(r, m, side, 1);
+    resetMesaPts();
+    const match = state.bracket.rounds[r][m];
+    const cA = getCompetitor(match.a);
+    const cB = getCompetitor(match.b);
+    document.getElementById('mesaMatchLabel').textContent = `${cA.title} (${match.scoreA} chicos) vs ${cB.title} (${match.scoreB} chicos)`;
+    if (match.winnerId) {
+      closeModal('mesaModal');
+      showToast(`¡Partido ganado por ${getCompetitor(match.winnerId).title}!`);
+    } else {
+      showToast('Chico sumado. Puntos reiniciados a 0-0.');
+    }
+  }
+
+  // ---------- WHATSAPP EXPORTS ----------
+  function copyText(txt, okMsg) {
+    navigator.clipboard.writeText(txt).then(() => showToast(okMsg)).catch(() => {
+      prompt('Copia el texto manualmente:', txt);
+    });
+  }
+
+  function copyInviteWhatsApp() {
+    const s = state.settings;
+    const f = getFinancials();
+    const modeTxt = isIndividualMode() ? 'Individual (1 vs 1)' : 'Parejas (2 vs 2)';
+    const txt = `🃏 *${s.title.toUpperCase()}*\n` +
+      `🎯 Modalidad: *${modeTxt}*\n` +
+      `💵 Inscripción: *${money(s.fee)} por persona*\n` +
+      `🏆 Premios: *${s.p1}% Campeón*` + (s.p2 > 0 ? ` / *${s.p2}% Vicecampeón*` : '') + (s.p3 > 0 ? ` / *${s.p3}% 3.º Lugar*` : '') + `\n` +
+      `👥 Inscritos actuales: ${f.totalPlayers} (${f.paidPlayers} pagados · Pozo neto actual: ${money(f.netPool)})\n\n` +
+      `📜 *Reglas rápidas:*\n${s.rules}`;
+    copyText(txt, 'Invitación y reglas copiadas para WhatsApp');
+  }
+
+  function copyPairsWhatsApp() {
+    if (isIndividualMode()) {
+      if (!state.singles.length) return showToast('No hay lista sorteada aún');
+      let txt = `🎲 *PARTICIPANTES SORTEADOS (1 vs 1) — ${state.settings.title}*\n\n`;
+      state.singles.forEach((s, i) => {
+        txt += `${i + 1}. ${s.name}\n`;
+      });
+      copyText(txt, 'Lista copiada para WhatsApp');
+      return;
+    }
+    if (!state.pairs.length) return showToast('No hay parejas sorteadas');
+    let txt = `🎲 *PAREJAS SORTEADAS — ${state.settings.title}*\n\n`;
+    state.pairs.forEach((p, i) => {
+      txt += `${i + 1}. *${p.name}:* ${p.p1} & ${p.p2}\n`;
+    });
+    copyText(txt, 'Parejas copiadas para WhatsApp');
+  }
+
+  function copyBracketWhatsApp() {
+    if (!state.bracket) return showToast('No hay llaves generadas');
+    const rounds = state.bracket.rounds;
+    const f = getFinancials();
+    const modeTxt = isIndividualMode() ? 'Individual 1 vs 1' : 'Parejas 2 vs 2';
+    let txt = `🏆 *LLAVES (${modeTxt}) — ${state.settings.title}*\n💰 Pozo neto: ${money(f.netPool)} (1.º ${money(f.prize1)}${state.settings.p2 > 0 ? ` · 2.º ${money(f.prize2)}` : ''})\n\n`;
+    rounds.forEach((round, rIdx) => {
+      txt += `*${getRoundName(rIdx, rounds.length)}*\n`;
+      round.forEach(m => {
+        const cA = getCompetitor(m.a);
+        const cB = getCompetitor(m.b);
+        if (m.isBye) {
+          const adv = cA || cB;
+          txt += `• ${adv ? adv.full : '—'} → _Pase directo_\n`;
+        } else {
+          const nA = cA ? cA.full : 'Por definir';
+          const nB = cB ? cB.full : 'Por definir';
+          const score = (cA && cB) ? ` [${m.scoreA} - ${m.scoreB}]` : '';
+          const winComp = m.winnerId ? getCompetitor(m.winnerId) : null;
+          const win = winComp ? ` ✅ *Gana ${winComp.title}*` : '';
+          txt += `• ${nA} vs ${nB}${score}${win}\n`;
+        }
+      });
+      txt += '\n';
+    });
+    copyText(txt, 'Llaves y resultados copiados para WhatsApp');
+  }
+
+  // ---------- BACKUP / RESET / KPIs ----------
+  function exportBackup() {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `torneo-40-respaldo-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    showToast('Respaldo descargado');
+  }
+
+  function importBackup(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(reader.result);
+        state = {
+          ...defaultState(),
+          ...parsed,
+          settings: { ...defaultState().settings, ...(parsed.settings || {}) }
+        };
+        saveState();
+        renderAll();
+        showToast('Torneo cargado correctamente');
+      } catch {
+        alert('El archivo no es un respaldo válido.');
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  }
+
+  function resetAll() {
+    if (!confirm('¿Reiniciar todo el torneo? Se borrarán jugadores, pagos, parejas y llaves.')) return;
+    state = defaultState();
+    saveState();
+    renderAll();
+    showToast('Torneo reiniciado');
+  }
+
+  function renderKPIs() {
+    const f = getFinancials();
+    const isInd = isIndividualMode();
+    const list = getCompetitorsList();
+    const pending = f.totalPlayers - f.paidPlayers;
+    document.getElementById('kpiPlayers').textContent = f.totalPlayers;
+    document.getElementById('kpiPaidCount').textContent = `${f.paidPlayers} pagados · ${pending} pendientes`;
+    document.getElementById('kpiCollected').textContent = money(f.collected);
+    document.getElementById('kpiExpected').textContent = `Esperado: ${money(f.expected)}`;
+    document.getElementById('kpiPrizePool').textContent = money(f.netPool);
+    document.getElementById('kpiPrizeSplit').textContent = `${state.settings.p1}% 1.º` + (state.settings.p2 > 0 ? ` / ${state.settings.p2}% 2.º` : '') + (state.settings.p3 > 0 ? ` / ${state.settings.p3}% 3.º` : '');
+
+    document.getElementById('kpiPairsLabel').textContent = isInd ? 'Llaves Individuales' : 'Parejas y Llaves';
+    document.getElementById('kpiPairs').textContent = isInd
+      ? `${list.length} jugador${list.length === 1 ? '' : 'es'}`
+      : `${list.length} pareja${list.length === 1 ? '' : 's'}`;
+
+    let statusText = 'Sin sortear';
+    if (list.length && !state.bracket) statusText = isInd ? 'Lista sorteada (falta llaves)' : 'Parejas listas (falta llaves)';
+    if (state.bracket) {
+      const rounds = state.bracket.rounds;
+      const fin = rounds[rounds.length - 1][0];
+      const champ = fin && fin.winnerId ? getCompetitor(fin.winnerId) : null;
+      statusText = champ ? `Campeón: ${champ.title}` : 'En competencia';
+    }
+    document.getElementById('kpiTournamentState').textContent = statusText;
+  }
+
+  function escapeHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, s => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[s]);
+  }
+
+  function renderAll() {
+    renderKPIs();
+    renderPlayers();
+    renderSettings();
+    renderPairs();
+    renderBracket();
+  }
+
+  // ---------- PUBLIC SHARE & READ-ONLY VIEW ----------
+  function encodeSharePayload(obj) {
+    const json = JSON.stringify(obj);
+    const bytes = new TextEncoder().encode(json);
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function decodeSharePayload(str) {
+    let b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+    while (b64.length % 4) b64 += '=';
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return JSON.parse(new TextDecoder().decode(bytes));
+  }
+
+  function buildPublicSnapshot() {
+    const f = getFinancials();
+    return {
+      v: 1,
+      settings: state.settings,
+      pairs: state.pairs,
+      singles: state.singles,
+      bracket: state.bracket,
+      summary: { totalPlayers: f.totalPlayers, paidPlayers: f.paidPlayers }
+    };
+  }
+
+  function copyShareLink() {
+    const payload = buildPublicSnapshot();
+    const token = encodeSharePayload(payload);
+    const baseUrl = location.protocol.startsWith('http')
+      ? (location.origin + location.pathname)
+      : PUBLIC_BASE_URL;
+    const url = `${baseUrl}#ver=${token}`;
+    copyText(url, 'Enlace público copiado. ¡Pégalo en WhatsApp!');
+  }
+
+  function applyPublicState(data, source) {
+    isPublicView = true;
+    publicSource = source;
+    const base = defaultState();
+    state = {
+      ...base,
+      settings: { ...base.settings, ...(data.settings || {}) },
+      pairs: data.pairs || [],
+      singles: data.singles || [],
+      bracket: data.bracket || null,
+      _publicSummary: data.summary || (Array.isArray(data.players)
+        ? { totalPlayers: data.players.length, paidPlayers: data.players.filter(p => p.paid).length }
+        : null)
+    };
+    document.body.classList.add('public-view');
+    document.getElementById('cfgRules').readOnly = true;
+    document.getElementById('btnRefreshLive').style.display = source === 'json' ? 'inline-flex' : 'none';
+    renderAll();
+    switchTab('bracket');
+  }
+
+  function exitPublicView() {
+    isPublicView = false;
+    publicSource = null;
+    document.body.classList.remove('public-view');
+    document.getElementById('cfgRules').readOnly = false;
+    if (location.hash || location.search) {
+      history.replaceState(null, '', location.pathname);
+    }
+    state = loadState();
+    renderAll();
+    switchTab('players');
+    showToast('Modo organizador activado');
+  }
+
+  async function refreshPublicJson() {
+    try {
+      const res = await fetch(`./torneo.json?t=${Date.now()}`, { cache: 'no-store' });
+      if (!res.ok) throw new Error('No disponible');
+      const data = await res.json();
+      applyPublicState(data, 'json');
+      showToast('Datos actualizados');
+    } catch {
+      showToast('No se encontró torneo.json publicado');
+    }
+  }
+
+  async function initApp() {
+    if (location.hash && location.hash.startsWith('#ver=')) {
+      try {
+        const data = decodeSharePayload(location.hash.slice(5));
+        applyPublicState(data, 'hash');
+        return;
+      } catch {
+        showToast('El enlace compartido está incompleto o es inválido');
+      }
+    }
+
+    const params = new URLSearchParams(location.search);
+    if (params.get('live') === '1') {
+      await refreshPublicJson();
+      return;
+    }
+
+    renderAll();
+  }
+
+  window.addEventListener('hashchange', () => {
+    if (location.hash && location.hash.startsWith('#ver=')) {
+      try {
+        applyPublicState(decodeSharePayload(location.hash.slice(5)), 'hash');
+      } catch {}
+    }
+  });
+
+  initApp();
+</script>
+</body>
+</html>
