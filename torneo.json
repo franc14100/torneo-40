@@ -87,6 +87,13 @@
       "paid": true,
       "method": "Transferencia",
       "bombo": "Auto"
+    },
+    {
+      "id": "rlarrea",
+      "name": "Renato Larrea",
+      "paid": true,
+      "method": "Efectivo",
+      "bombo": "Auto"
     }
   ],
   "pairs": [
@@ -188,6 +195,11 @@
       "id": "91nhfya",
       "name": "Angel Maygua",
       "bombo": "Auto"
+    },
+    {
+      "id": "rlarrea",
+      "name": "Renato Larrea",
+      "bombo": "Auto"
     }
   ],
   "bracket": {
@@ -206,9 +218,9 @@
           "id": "R0-M1",
           "a": "v6pmo24",
           "b": "pp86aah",
-          "scoreA": 0,
+          "scoreA": 2,
           "scoreB": 0,
-          "winnerId": null,
+          "winnerId": "v6pmo24",
           "isBye": false
         },
         {
@@ -250,18 +262,18 @@
         {
           "id": "R0-M6",
           "a": "dzhk23w",
-          "b": null,
+          "b": "rlarrea",
           "scoreA": 0,
           "scoreB": 0,
-          "winnerId": "dzhk23w",
-          "isBye": true
+          "winnerId": null,
+          "isBye": false
         },
         {
           "id": "R0-M7",
           "a": "qymzv97",
           "b": "91nhfya",
           "scoreA": 0,
-          "scoreB": 0,
+          "scoreB": 1,
           "winnerId": null,
           "isBye": false
         }
@@ -270,7 +282,7 @@
         {
           "id": "R1-M0",
           "a": "k1g3gf4",
-          "b": null,
+          "b": "v6pmo24",
           "scoreA": 0,
           "scoreB": 0,
           "winnerId": null,
@@ -289,14 +301,14 @@
           "id": "R1-M2",
           "a": "mjke9ib",
           "b": "urs9kdw",
-          "scoreA": 0,
-          "scoreB": 0,
+          "scoreA": 1,
+          "scoreB": 1,
           "winnerId": null,
           "isBye": false
         },
         {
           "id": "R1-M3",
-          "a": "dzhk23w",
+          "a": null,
           "b": null,
           "scoreA": 0,
           "scoreB": 0,
