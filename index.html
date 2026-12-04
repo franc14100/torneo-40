@@ -418,15 +418,19 @@
       margin-bottom: 8px;
     }
 
-    .pair-name-input {
+    .pair-name-input,
+    .inline-name-input {
       font-weight: 700;
       font-size: 14px;
       border: 1px dashed transparent;
       background: transparent;
-      padding: 2px 4px;
+      padding: 2px 6px;
       width: 170px;
+      border-radius: 6px;
     }
-    .pair-name-input:hover, .pair-name-input:focus {
+    .inline-name-input { width: 100%; max-width: 220px; }
+    .pair-name-input:hover, .pair-name-input:focus,
+    .inline-name-input:hover, .inline-name-input:focus {
       border-color: var(--border);
       background: #fff;
     }
@@ -1073,6 +1077,33 @@
   </div>
 </div>
 
+<!-- MODAL: EDITAR / ASIGNAR PARTICIPANTES DEL PARTIDO -->
+<div id="editMatchModal" class="modal-backdrop">
+  <div class="modal">
+    <div class="card-header">
+      <h3 class="card-title">✏️ Editar o asignar participantes</h3>
+      <button class="btn btn-sm" onclick="closeModal('editMatchModal')">✕</button>
+    </div>
+    <p style="font-size:13px; color:var(--muted); margin-top:0;" id="editMatchHint">
+      Cambia a un jugador o asigna un inscrito nuevo a un espacio libre (BYE) sin re-sortear los demás partidos.
+    </p>
+    <div class="form-row">
+      <div class="field">
+        <label>Lado A</label>
+        <select id="editSlotA"></select>
+      </div>
+      <div class="field">
+        <label>Lado B</label>
+        <select id="editSlotB"></select>
+      </div>
+    </div>
+    <div style="margin-top:14px; display:flex; justify-content:flex-end; gap:8px;">
+      <button class="btn" onclick="closeModal('editMatchModal')">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveEditMatch()">Guardar cambio</button>
+    </div>
+  </div>
+</div>
+
 <div id="toast" class="toast"></div>
 
 <script>
@@ -1245,6 +1276,27 @@
     showToast(`${lines.length} jugadores agregados`);
   }
 
+  function renamePlayer(id, newName) {
+    const p = state.players.find(x => x.id === id);
+    if (!p) return;
+    const trimmed = newName.trim();
+    if (!trimmed || trimmed === p.name) {
+      renderPlayers();
+      return;
+    }
+    const oldName = p.name;
+    p.name = trimmed;
+    const single = (state.singles || []).find(s => s.id === id);
+    if (single) single.name = trimmed;
+    (state.pairs || []).forEach(pair => {
+      if (pair.p1 === oldName) pair.p1 = trimmed;
+      if (pair.p2 === oldName) pair.p2 = trimmed;
+    });
+    saveState();
+    renderAll();
+    showToast(`Nombre actualizado: ${oldName} → ${trimmed}`);
+  }
+
   function renderPlayers() {
     const q = (document.getElementById('playerSearch').value || '').toLowerCase();
     const tbody = document.getElementById('playersTbody');
@@ -1258,7 +1310,7 @@
     tbody.innerHTML = filtered.map((p, idx) => `
       <tr>
         <td>${idx + 1}</td>
-        <td><strong>${escapeHtml(p.name)}</strong></td>
+        <td><input class="inline-name-input" value="${escapeHtml(p.name)}" onchange="renamePlayer('${p.id}', this.value)" title="Clic para editar nombre" /></td>
         <td>
           <span class="badge ${p.paid ? 'badge-paid' : 'badge-pending'}" onclick="togglePaid('${p.id}')" title="Clic para cambiar estado">
             ${p.paid ? '✔ Pagado' : '⏳ Pendiente'}
@@ -1891,7 +1943,7 @@
 
     const eligibleCount = getEligiblePlayers().length;
     if (!isPublicView && isInd && eligibleCount !== count) {
-      podium.innerHTML = `<div class="alert alert-warn">⚠️ Tienes <strong>${eligibleCount}</strong> jugadores elegibles, pero estas llaves se generaron con <strong>${count}</strong>. Pulsa <strong>"🔀 Sortear y generar llaves"</strong> para incluir a todos.</div>`;
+      podium.innerHTML = `<div class="alert alert-warn">⚠️ Tienes <strong>${eligibleCount}</strong> jugadores elegibles y <strong>${count}</strong> en esta llave. Si ya están jugando, usa <strong>"✏️ Editar"</strong> en cualquier partido con <em>PASE DIRECTO (BYE)</em> para asignar al nuevo sin re-sortear los demás.</div>`;
     }
 
     const finalMatch = rounds[totalRounds - 1][0];
@@ -1958,7 +2010,10 @@
       <div class="match-card ${m.winnerId ? 'finished' : ''} ${m.isBye ? 'bye-card' : ''}">
         <div class="match-head">
           <span>Partido #${mIdx + 1}</span>
-          <span>${m.isBye ? 'Pase directo' : (m.winnerId ? 'Finalizado' : (ready ? 'En juego / Pendiente' : 'En espera'))}</span>
+          <span style="display:inline-flex; align-items:center; gap:6px;">
+            <span>${m.isBye ? 'Pase directo' : (m.winnerId ? 'Finalizado' : (ready ? 'En juego / Pendiente' : 'En espera'))}</span>
+            <button class="btn btn-sm no-print" style="padding:1px 6px; font-size:11px;" onclick="openEditMatchModal(${rIdx}, ${mIdx})" title="Editar o asignar participante">✏️</button>
+          </span>
         </div>
         ${slotHtml(cA, 'A', m.scoreA, m.isBye && !cA)}
         ${slotHtml(cB, 'B', m.scoreB, m.isBye && !cB)}
@@ -1973,6 +2028,115 @@
         ` : ''}
       </div>
     `;
+  }
+
+  let editingMatchPos = null;
+
+  function openEditMatchModal(r, m) {
+    if (!state.bracket || !state.bracket.rounds[r] || !state.bracket.rounds[r][m]) return;
+    editingMatchPos = { r, m };
+    const match = state.bracket.rounds[r][m];
+    const isInd = isIndividualMode();
+
+    const usedElsewhere = new Set();
+    state.bracket.rounds[0].forEach((rm, idx) => {
+      if (r === 0 && idx === m) return;
+      if (rm.a) usedElsewhere.add(rm.a);
+      if (rm.b) usedElsewhere.add(rm.b);
+    });
+
+    const opts = [{ value: '', label: '— Vacío / PASE DIRECTO (BYE) —' }];
+    if (isInd) {
+      const seen = new Set();
+      const all = [];
+      state.players.forEach(p => {
+        if (!seen.has(p.id)) {
+          seen.add(p.id);
+          all.push({ id: p.id, name: p.name, paid: p.paid });
+        }
+      });
+      (state.singles || []).forEach(s => {
+        if (!seen.has(s.id)) {
+          seen.add(s.id);
+          all.push({ id: s.id, name: s.name, paid: true });
+        }
+      });
+      all.forEach(p => {
+        const tag = usedElsewhere.has(p.id) ? ' (en otra llave)' : ' ★ (disponible)';
+        const paidTag = p.paid ? '' : ' [Pendiente]';
+        opts.push({ value: p.id, label: `${p.name}${paidTag}${r === 0 ? tag : ''}` });
+      });
+    } else {
+      (state.pairs || []).forEach(pair => {
+        const tag = usedElsewhere.has(pair.id) ? ' (en otra llave)' : ' ★ (disponible)';
+        opts.push({ value: pair.id, label: `${pair.name} (${pair.p1} & ${pair.p2})${r === 0 ? tag : ''}` });
+      });
+    }
+
+    const html = opts.map(o => `<option value="${escapeHtml(o.value)}">${escapeHtml(o.label)}</option>`).join('');
+    document.getElementById('editSlotA').innerHTML = html;
+    document.getElementById('editSlotB').innerHTML = html;
+    document.getElementById('editSlotA').value = match.a || '';
+    document.getElementById('editSlotB').value = match.b || '';
+    document.getElementById('editMatchModal').classList.add('open');
+  }
+
+  function saveEditMatch() {
+    if (!editingMatchPos) return;
+    const { r, m } = editingMatchPos;
+    const match = state.bracket.rounds[r][m];
+    const valA = document.getElementById('editSlotA').value || null;
+    const valB = document.getElementById('editSlotB').value || null;
+
+    if (valA && valA === valB) {
+      showToast('No puedes seleccionar al mismo participante en ambos lados');
+      return;
+    }
+
+    if (isIndividualMode()) {
+      [valA, valB].forEach(id => {
+        if (!id) return;
+        if (!state.singles.some(s => s.id === id)) {
+          const p = state.players.find(x => x.id === id);
+          if (p) state.singles.push({ id: p.id, name: p.name, bombo: p.bombo });
+        }
+      });
+    }
+
+    const wasBye = match.isBye;
+    match.a = valA;
+    match.b = valB;
+
+    if (r === 0 && ((match.a && !match.b) || (!match.a && match.b))) {
+      match.isBye = true;
+      match.scoreA = 0;
+      match.scoreB = 0;
+      match.winnerId = match.a || match.b;
+    } else {
+      match.isBye = false;
+      if (wasBye || !match.a || !match.b || (match.winnerId && match.winnerId !== match.a && match.winnerId !== match.b)) {
+        match.winnerId = null;
+        match.scoreA = 0;
+        match.scoreB = 0;
+      }
+    }
+
+    propagateFrom(r, m);
+
+    if (isIndividualMode()) {
+      const activeIds = new Set();
+      state.bracket.rounds.forEach(round => round.forEach(rm => {
+        if (rm.a) activeIds.add(rm.a);
+        if (rm.b) activeIds.add(rm.b);
+      }));
+      state.singles = state.singles.filter(s => activeIds.has(s.id));
+    }
+
+    editingMatchPos = null;
+    closeModal('editMatchModal');
+    saveState();
+    renderAll();
+    showToast('Partido actualizado sin mover los demás cruces');
   }
 
   // ---------- MESA EN VIVO (0-40) ----------
