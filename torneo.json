@@ -1,0 +1,323 @@
+{
+  "settings": {
+    "title": "Torneo de 40 — Oficina",
+    "format": "individual",
+    "fee": 5,
+    "expenses": 0,
+    "p1": 75,
+    "p2": 25,
+    "p3": 4,
+    "bestOf": 3,
+    "rules": "1. Partidos al mejor de 3 chicos (el primero en ganar 2 chicos de 40 puntos avanza).\n2. Parejas sorteadas al azar entre quienes hayan cancelado la inscripción ($5 por persona).\n3. Tolerancia máxima de 10 minutos por partido; caso contrario pierde por W.O.\n4. Si aplica \"dos por uno\" (zapatero) o regla especial de mesa, se respeta si ambos equipos acuerdan antes de barajar."
+  },
+  "players": [
+    {
+      "id": "mjke9ib",
+      "name": "Andres Jacome",
+      "paid": true,
+      "method": "Efectivo",
+      "bombo": "Auto"
+    },
+    {
+      "id": "k1g3gf4",
+      "name": "Paul Paneluisa",
+      "paid": true,
+      "method": "Efectivo",
+      "bombo": "Auto"
+    },
+    {
+      "id": "bevhx5x",
+      "name": "Francisco Carrera",
+      "paid": true,
+      "method": "Transferencia",
+      "bombo": "Auto"
+    },
+    {
+      "id": "8fvhjan",
+      "name": "Milton Centeno",
+      "paid": true,
+      "method": "Transferencia",
+      "bombo": "Auto"
+    },
+    {
+      "id": "qymzv97",
+      "name": "Jorge Naranjo",
+      "paid": true,
+      "method": "Transferencia",
+      "bombo": "Auto"
+    },
+    {
+      "id": "91nhfya",
+      "name": "Hector Albuja",
+      "paid": true,
+      "method": "Efectivo",
+      "bombo": "Auto"
+    },
+    {
+      "id": "pp86aah",
+      "name": "Huder Arias",
+      "paid": true,
+      "method": "Transferencia",
+      "bombo": "Auto"
+    },
+    {
+      "id": "urs9kdw",
+      "name": "Diego Loachamin",
+      "paid": true,
+      "method": "Efectivo",
+      "bombo": "Auto"
+    },
+    {
+      "id": "dzhk23w",
+      "name": "Danilo Caiza",
+      "paid": true,
+      "method": "Transferencia",
+      "bombo": "Auto"
+    },
+    {
+      "id": "v6pmo24",
+      "name": "Carlos Oñate",
+      "paid": false,
+      "method": "Transferencia",
+      "bombo": "Auto"
+    }
+  ],
+  "pairs": [
+    {
+      "id": "78myxr4",
+      "name": "Pareja 1",
+      "p1": "Diego",
+      "p2": "Carlos"
+    },
+    {
+      "id": "thhd60a",
+      "name": "Pareja 2",
+      "p1": "Paola",
+      "p2": "Paul Paneluisa"
+    },
+    {
+      "id": "clh72gv",
+      "name": "Pareja 3",
+      "p1": "Andrea",
+      "p2": "Camila"
+    },
+    {
+      "id": "g5jik2s",
+      "name": "Pareja 4",
+      "p1": "Sofía",
+      "p2": "Javier"
+    },
+    {
+      "id": "0d7zq2n",
+      "name": "Pareja 5",
+      "p1": "Gabriela",
+      "p2": "Valeria"
+    },
+    {
+      "id": "2boxole",
+      "name": "Pareja 6",
+      "p1": "Mateo",
+      "p2": "Andres Jacome"
+    },
+    {
+      "id": "73ifbwm",
+      "name": "Pareja 7",
+      "p1": "Pancho",
+      "p2": "Fernando"
+    }
+  ],
+  "singles": [
+    {
+      "id": "pp86aah",
+      "name": "Huder Arias",
+      "bombo": "Auto"
+    },
+    {
+      "id": "91nhfya",
+      "name": "Hector Albuja",
+      "bombo": "Auto"
+    },
+    {
+      "id": "8fvhjan",
+      "name": "Milton Centeno",
+      "bombo": "Auto"
+    },
+    {
+      "id": "urs9kdw",
+      "name": "Diego Loachamin",
+      "bombo": "Auto"
+    },
+    {
+      "id": "mjke9ib",
+      "name": "Andres Jacome",
+      "bombo": "Auto"
+    },
+    {
+      "id": "dzhk23w",
+      "name": "Danilo Caiza",
+      "bombo": "Auto"
+    },
+    {
+      "id": "bevhx5x",
+      "name": "Francisco Carrera",
+      "bombo": "Auto"
+    },
+    {
+      "id": "qymzv97",
+      "name": "Jorge Naranjo",
+      "bombo": "Auto"
+    },
+    {
+      "id": "k1g3gf4",
+      "name": "Paul Paneluisa",
+      "bombo": "Auto"
+    }
+  ],
+  "bracket": {
+    "rounds": [
+      [
+        {
+          "id": "R0-M0",
+          "a": "pp86aah",
+          "b": null,
+          "scoreA": 0,
+          "scoreB": 0,
+          "winnerId": "pp86aah",
+          "isBye": true
+        },
+        {
+          "id": "R0-M1",
+          "a": "qymzv97",
+          "b": "k1g3gf4",
+          "scoreA": 0,
+          "scoreB": 0,
+          "winnerId": null,
+          "isBye": false
+        },
+        {
+          "id": "R0-M2",
+          "a": "urs9kdw",
+          "b": null,
+          "scoreA": 0,
+          "scoreB": 0,
+          "winnerId": "urs9kdw",
+          "isBye": true
+        },
+        {
+          "id": "R0-M3",
+          "a": "mjke9ib",
+          "b": null,
+          "scoreA": 0,
+          "scoreB": 0,
+          "winnerId": "mjke9ib",
+          "isBye": true
+        },
+        {
+          "id": "R0-M4",
+          "a": "91nhfya",
+          "b": null,
+          "scoreA": 0,
+          "scoreB": 0,
+          "winnerId": "91nhfya",
+          "isBye": true
+        },
+        {
+          "id": "R0-M5",
+          "a": "bevhx5x",
+          "b": null,
+          "scoreA": 0,
+          "scoreB": 0,
+          "winnerId": "bevhx5x",
+          "isBye": true
+        },
+        {
+          "id": "R0-M6",
+          "a": "8fvhjan",
+          "b": null,
+          "scoreA": 0,
+          "scoreB": 0,
+          "winnerId": "8fvhjan",
+          "isBye": true
+        },
+        {
+          "id": "R0-M7",
+          "a": "dzhk23w",
+          "b": null,
+          "scoreA": 0,
+          "scoreB": 0,
+          "winnerId": "dzhk23w",
+          "isBye": true
+        }
+      ],
+      [
+        {
+          "id": "R1-M0",
+          "a": "pp86aah",
+          "b": null,
+          "scoreA": 0,
+          "scoreB": 0,
+          "winnerId": null,
+          "isBye": false
+        },
+        {
+          "id": "R1-M1",
+          "a": "urs9kdw",
+          "b": "mjke9ib",
+          "scoreA": 0,
+          "scoreB": 0,
+          "winnerId": null,
+          "isBye": false
+        },
+        {
+          "id": "R1-M2",
+          "a": "91nhfya",
+          "b": "bevhx5x",
+          "scoreA": 0,
+          "scoreB": 0,
+          "winnerId": null,
+          "isBye": false
+        },
+        {
+          "id": "R1-M3",
+          "a": "8fvhjan",
+          "b": "dzhk23w",
+          "scoreA": 0,
+          "scoreB": 0,
+          "winnerId": null,
+          "isBye": false
+        }
+      ],
+      [
+        {
+          "id": "R2-M0",
+          "a": null,
+          "b": null,
+          "scoreA": 0,
+          "scoreB": 0,
+          "winnerId": null,
+          "isBye": false
+        },
+        {
+          "id": "R2-M1",
+          "a": null,
+          "b": null,
+          "scoreA": 0,
+          "scoreB": 0,
+          "winnerId": null,
+          "isBye": false
+        }
+      ],
+      [
+        {
+          "id": "R3-M0",
+          "a": null,
+          "b": null,
+          "scoreA": 0,
+          "scoreB": 0,
+          "winnerId": null,
+          "isBye": false
+        }
+      ]
+    ]
+  }
+}

@@ -2271,6 +2271,21 @@
       return;
     }
 
+    if (location.protocol.startsWith('http') && state.players.length === 0 && !state.bracket) {
+      try {
+        const res = await fetch(`./torneo.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          state = {
+            ...defaultState(),
+            ...data,
+            settings: { ...defaultState().settings, ...(data.settings || {}) }
+          };
+          saveState();
+        }
+      } catch {}
+    }
+
     renderAll();
   }
 
