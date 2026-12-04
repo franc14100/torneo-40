@@ -48,7 +48,7 @@
     },
     {
       "id": "91nhfya",
-      "name": "Hector Albuja",
+      "name": "Angel Maygua",
       "paid": true,
       "method": "Efectivo",
       "bombo": "Auto"
@@ -186,7 +186,7 @@
     },
     {
       "id": "91nhfya",
-      "name": "Hector Albuja",
+      "name": "Angel Maygua",
       "bombo": "Auto"
     }
   ],
@@ -242,9 +242,9 @@
           "id": "R0-M5",
           "a": "urs9kdw",
           "b": "8fvhjan",
-          "scoreA": 0,
-          "scoreB": 0,
-          "winnerId": null,
+          "scoreA": 2,
+          "scoreB": 1,
+          "winnerId": "urs9kdw",
           "isBye": false
         },
         {
@@ -288,7 +288,7 @@
         {
           "id": "R1-M2",
           "a": "mjke9ib",
-          "b": null,
+          "b": "urs9kdw",
           "scoreA": 0,
           "scoreB": 0,
           "winnerId": null,
