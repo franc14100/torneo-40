@@ -77,7 +77,14 @@
     {
       "id": "v6pmo24",
       "name": "Carlos Oñate",
-      "paid": false,
+      "paid": true,
+      "method": "Transferencia",
+      "bombo": "Auto"
+    },
+    {
+      "id": "9vqq387",
+      "name": "Jefferson Caiza",
+      "paid": true,
       "method": "Transferencia",
       "bombo": "Auto"
     }
@@ -128,23 +135,8 @@
   ],
   "singles": [
     {
-      "id": "pp86aah",
-      "name": "Huder Arias",
-      "bombo": "Auto"
-    },
-    {
-      "id": "91nhfya",
-      "name": "Hector Albuja",
-      "bombo": "Auto"
-    },
-    {
-      "id": "8fvhjan",
-      "name": "Milton Centeno",
-      "bombo": "Auto"
-    },
-    {
-      "id": "urs9kdw",
-      "name": "Diego Loachamin",
+      "id": "k1g3gf4",
+      "name": "Paul Paneluisa",
       "bombo": "Auto"
     },
     {
@@ -158,6 +150,11 @@
       "bombo": "Auto"
     },
     {
+      "id": "9vqq387",
+      "name": "Jefferson Caiza",
+      "bombo": "Auto"
+    },
+    {
       "id": "bevhx5x",
       "name": "Francisco Carrera",
       "bombo": "Auto"
@@ -168,8 +165,28 @@
       "bombo": "Auto"
     },
     {
-      "id": "k1g3gf4",
-      "name": "Paul Paneluisa",
+      "id": "urs9kdw",
+      "name": "Diego Loachamin",
+      "bombo": "Auto"
+    },
+    {
+      "id": "v6pmo24",
+      "name": "Carlos Oñate",
+      "bombo": "Auto"
+    },
+    {
+      "id": "pp86aah",
+      "name": "Huder Arias",
+      "bombo": "Auto"
+    },
+    {
+      "id": "8fvhjan",
+      "name": "Milton Centeno",
+      "bombo": "Auto"
+    },
+    {
+      "id": "91nhfya",
+      "name": "Hector Albuja",
       "bombo": "Auto"
     }
   ],
@@ -178,17 +195,17 @@
       [
         {
           "id": "R0-M0",
-          "a": "pp86aah",
+          "a": "k1g3gf4",
           "b": null,
           "scoreA": 0,
           "scoreB": 0,
-          "winnerId": "pp86aah",
+          "winnerId": "k1g3gf4",
           "isBye": true
         },
         {
           "id": "R0-M1",
-          "a": "qymzv97",
-          "b": "k1g3gf4",
+          "a": "v6pmo24",
+          "b": "pp86aah",
           "scoreA": 0,
           "scoreB": 0,
           "winnerId": null,
@@ -196,33 +213,15 @@
         },
         {
           "id": "R0-M2",
-          "a": "urs9kdw",
+          "a": "9vqq387",
           "b": null,
           "scoreA": 0,
           "scoreB": 0,
-          "winnerId": "urs9kdw",
+          "winnerId": "9vqq387",
           "isBye": true
         },
         {
           "id": "R0-M3",
-          "a": "mjke9ib",
-          "b": null,
-          "scoreA": 0,
-          "scoreB": 0,
-          "winnerId": "mjke9ib",
-          "isBye": true
-        },
-        {
-          "id": "R0-M4",
-          "a": "91nhfya",
-          "b": null,
-          "scoreA": 0,
-          "scoreB": 0,
-          "winnerId": "91nhfya",
-          "isBye": true
-        },
-        {
-          "id": "R0-M5",
           "a": "bevhx5x",
           "b": null,
           "scoreA": 0,
@@ -231,28 +230,46 @@
           "isBye": true
         },
         {
-          "id": "R0-M6",
-          "a": "8fvhjan",
+          "id": "R0-M4",
+          "a": "mjke9ib",
           "b": null,
           "scoreA": 0,
           "scoreB": 0,
-          "winnerId": "8fvhjan",
+          "winnerId": "mjke9ib",
           "isBye": true
         },
         {
-          "id": "R0-M7",
+          "id": "R0-M5",
+          "a": "urs9kdw",
+          "b": "8fvhjan",
+          "scoreA": 0,
+          "scoreB": 0,
+          "winnerId": null,
+          "isBye": false
+        },
+        {
+          "id": "R0-M6",
           "a": "dzhk23w",
           "b": null,
           "scoreA": 0,
           "scoreB": 0,
           "winnerId": "dzhk23w",
           "isBye": true
+        },
+        {
+          "id": "R0-M7",
+          "a": "qymzv97",
+          "b": "91nhfya",
+          "scoreA": 0,
+          "scoreB": 0,
+          "winnerId": null,
+          "isBye": false
         }
       ],
       [
         {
           "id": "R1-M0",
-          "a": "pp86aah",
+          "a": "k1g3gf4",
           "b": null,
           "scoreA": 0,
           "scoreB": 0,
@@ -261,16 +278,7 @@
         },
         {
           "id": "R1-M1",
-          "a": "urs9kdw",
-          "b": "mjke9ib",
-          "scoreA": 0,
-          "scoreB": 0,
-          "winnerId": null,
-          "isBye": false
-        },
-        {
-          "id": "R1-M2",
-          "a": "91nhfya",
+          "a": "9vqq387",
           "b": "bevhx5x",
           "scoreA": 0,
           "scoreB": 0,
@@ -278,9 +286,18 @@
           "isBye": false
         },
         {
+          "id": "R1-M2",
+          "a": "mjke9ib",
+          "b": null,
+          "scoreA": 0,
+          "scoreB": 0,
+          "winnerId": null,
+          "isBye": false
+        },
+        {
           "id": "R1-M3",
-          "a": "8fvhjan",
-          "b": "dzhk23w",
+          "a": "dzhk23w",
+          "b": null,
           "scoreA": 0,
           "scoreB": 0,
           "winnerId": null,
